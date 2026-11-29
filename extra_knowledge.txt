@@ -1,0 +1,59 @@
+# 파이썬 스크립트
+
+## 추가 정보
+
+### 입력
+- 미연결 포트 = 빈 DataFrame, 없는 포트 이름 = 오류
+- dtype 자동 변환: "007" → 7 → `astype(str).str.zfill(n)`로 복원
+- 사용자 정의 속성이 변수로 안 들어올 수 있음(NameError, 원인 미확인) → 기본값으로 조용히 넘기지 말고 누락 시 raise
+
+### 출력
+- list/None은 오류 → `pd.DataFrame(rows)`
+- MultiIndex·tuple 열·DatetimeIndex는 직렬화 실패 가능 → reset_index
+- 열 순서는 data_spec대로 고정
+- 파일 저장 모드: API 실행 시 E600, 같은 이름은 (1) 누적 → file_path로 찾기
+
+### 배포 API 오류
+- `raise Exception` → HTTP 200 + `task_status: "FAILURE"`, `node_errors[].message.ko/en`에 예외 문자열 원문(code E600)
+- 성공 여부는 HTTP 상태가 아니라 `task_status`로 판단, 사용자 메시지는 `node_errors[].message.ko`
+
+### 실행 거부 규칙 (Not allowed context)
+- `return`/`yield` 글자 자체 금지 (주석·변수명·컬럼명 포함, 예: return_rate)
+- `open(` (urlopen 포함), `re.compile(`, `df.eval`/`pd.eval`, `input(` (user_input 포함)
+- getattr/setattr/vars/dir/globals, `class` 정의, 상대 import
+- 없는 내장: map, filter, next, reversed, hasattr, chr, ord
+- 구체 예외 클래스 없음 → `except Exception` / `raise Exception`만
+- print의 sep/end 금지, 오류 종료 시 print 출력 안 보임
+- datetime은 모듈, 서버 시간대 UTC
+- 함수 대신 lambda 또는 바깥 리스트 누적 패턴
+
+### 라이브러리
+- 주입: pd np sklearn math random datetime collections itertools json re csv ast base64
+  - Document Presentation Workbook PdfReader PdfWriter HwpxDocument BeautifulSoup 등 문서 도구
+  - pyodbc oracledb mariadb psycopg2
+- import 허용: copy decimal functools hashlib statistics uuid scipy bs4 openpyxl docx pptx pypdf cryptography io 등
+- 차단: os sys subprocess shutil tempfile zipfile http urllib socket importlib pickle
+
+# 데이터 저장소
+
+## 추가 정보
+
+### 저장 모드
+- `덮어쓰기`에 0행(열만 있는) DataFrame → 기존 데이터 전부 삭제, 빈 데이터셋 (오류·유지 없음)
+- 비우기만 할 거면 `비우기` 모드
+
+# 샌드박스
+
+## 추가 정보
+
+### 입력
+- useDataset=false(권장): getDataset/getAllDataset, true: window.dataset
+- getDataset은 옵션 없어도 `{}` 전달
+- 포트 번호는 반드시 숫자 (문자열이면 항상 1번 포트)
+- 입력은 스냅샷, 결측은 "NaN"/"None"/"__#nan" 문자열
+
+### 출력
+- sendDataToOutput은 반드시 배열, 200ms 디바운스(마지막만 반영) → 모아서 한 번에
+- 객체 셀은 [object Object] → JSON.stringify
+- 전송 직후 재실행으로 화면 초기화 → sendDataToOutput 후 changeApplicationMenu
+- resetSandboxOutput은 비우기만 하고 실행 안 함
