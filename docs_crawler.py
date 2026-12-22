@@ -20,13 +20,6 @@ TARGET_CONFIGS = {
         "title": "# AI Canvas 노드 정보 지식베이스 - Cloud Ver.\n\n",
         "mode": "static",
         "url_replace": None,
-    },
-    "lottewellfood": {
-        "sitemap_url": "https://docs-ai-canvas.lottewellfood.com/sitemap.xml",
-        "output_filename": f"lottewellfood_nodes_knowledge_{today_str}.md",
-        "title": "# AI Canvas 노드 정보 지식베이스 - LottewellFood Ver.\n\n",
-        "mode": "dynamic",
-        "url_replace": ("https://ai-canvas.io", "https://docs-ai-canvas.lottewellfood.com"),
     }
 }
 
@@ -197,7 +190,7 @@ def run_crawler(target_key):
         browser = playwright_ctx.chromium.launch(headless=True)
         page = browser.new_page()
 
-    # 대상 사이트별 폴더(예: ./cloud/, ./lottewellfood/)에 저장
+    # 대상 사이트별 폴더(예: ./cloud/)에 저장
     output_dir = os.path.join(".", target_key)
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, config["output_filename"])
